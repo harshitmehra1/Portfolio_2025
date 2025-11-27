@@ -285,3 +285,21 @@ window.addEventListener("scroll", () => {
 });
 
 
+
+// ===============================
+// Smooth Scroll for Navbar Links (Lenis)
+// ===============================
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener("click", function (e) {
+    e.preventDefault();
+
+    const target = document.querySelector(this.getAttribute("href"));
+    if (target) {
+      lenis.scrollTo(target, {
+        offset: -80,   // adjust to avoid navbar overlap
+        duration: 1.3,
+        easing: (t) => 1 - Math.pow(1 - t, 3) // smooth cubic easing
+      });
+    }
+  });
+});
