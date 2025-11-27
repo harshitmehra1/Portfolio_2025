@@ -1,3 +1,20 @@
+// ===============================
+// Lenis Smooth Scroll
+// ===============================
+const lenis = new Lenis({
+  duration: 1.2,
+  smooth: true,
+  smoothTouch: true,
+  easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+});
+
+function raf(time) {
+  lenis.raf(time);
+  requestAnimationFrame(raf);
+}
+requestAnimationFrame(raf);
+
+
 // Loader
 window.addEventListener("load", function () {
   const loader = document.getElementById("loader");

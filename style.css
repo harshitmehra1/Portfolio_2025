@@ -21,9 +21,9 @@
       cursor:none; /* important for custom cursor */
     }
 /* Smooth scroll for entire site */
-html {
+/* html {
   scroll-behavior: smooth;
-}
+} */
 
     /* --- Loading Screen --- */
 /* Loader container */
