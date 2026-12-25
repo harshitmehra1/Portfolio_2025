@@ -1,0 +1,90 @@
+---
+interface Props {
+  data: {
+    caption: string;
+    query: string;
+    filters: { field: string; value: string }[];
+    remainder: string;
+  };
+}
+
+const { data } = Astro.props;
+---
+
+<figure class="example">
+  <div class="example__box">
+    <p class="example__heading">Query</p>
+    <p class="example__query">{data.query}</p>
+    <p class="example__heading">Extracted filters</p>
+    <dl>
+      {
+        data.filters.map((filter) => (
+          <div>
+            <dt>{filter.field}</dt>
+            <dd>{filter.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="example__remainder">{data.remainder}</p>
+  </div>
+  <figcaption>{data.caption}</figcaption>
+</figure>
+
+<style>
+  .example__box {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--surface);
+  }
+
+  .example__heading {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .example__query {
+    margin-block: 0.5rem 1.5rem;
+    padding-left: 1rem;
+    border-left: 2px solid var(--accent);
+    font-size: 1.05rem;
+  }
+
+  dl {
+    margin-top: 0.5rem;
+  }
+
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.45rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.92rem;
+  }
+
+  dt {
+    color: var(--muted);
+  }
+
+  dd {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+
+  .example__remainder {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  figcaption {
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+</style>

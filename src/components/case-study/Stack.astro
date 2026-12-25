@@ -1,0 +1,47 @@
+---
+import TagList from '../work/TagList.astro';
+
+interface Props {
+  data: { group: string; items: string[] }[];
+}
+
+const { data } = Astro.props;
+---
+
+<dl class="stack">
+  {
+    data.map((entry) => (
+      <div>
+        <dt>{entry.group}</dt>
+        <dd>
+          <TagList tags={entry.items} />
+        </dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .stack {
+    border-top: 1px solid var(--border);
+  }
+
+  .stack div {
+    display: grid;
+    gap: 0.5rem 1.5rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  @media (min-width: 40rem) {
+    .stack div {
+      grid-template-columns: 11rem minmax(0, 1fr);
+      align-items: center;
+    }
+  }
+
+  dt {
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+</style>

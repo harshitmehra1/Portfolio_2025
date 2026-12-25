@@ -66,5 +66,11 @@ export function initThemeToggles() {
     if (theme) apply(theme);
   });
 
+  // A page restored by Back/Forward may predate a theme change made elsewhere.
+  window.addEventListener('pageshow', (event) => {
+    const theme = event.persisted ? savedTheme() : null;
+    if (theme) apply(theme);
+  });
+
   syncLabels(buttons);
 }

@@ -2,6 +2,13 @@
 import Logo from './Logo.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import { base, navItems } from '../data/site';
+
+interface Props {
+  /** Nav item to mark before any scrolling, e.g. "work" on a case study. */
+  current?: string;
+}
+
+const { current = 'home' } = Astro.props;
 ---
 
 <header class="header" data-header>
@@ -17,7 +24,7 @@ import { base, navItems } from '../data/site';
                 class="nav__link"
                 href={`${base}#${item.id}`}
                 data-nav-link={item.id}
-                aria-current={item.id === 'home' ? 'location' : undefined}
+                aria-current={item.id === current ? 'location' : undefined}
               >
                 {item.label}
               </a>

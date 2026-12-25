@@ -12,8 +12,14 @@ export const site = {
     'Portfolio of Harshit Mehra, a Data Scientist / AI Engineer based in India.',
 };
 
+export const work = {
+  title: 'Selected Work',
+  intro:
+    'A selection of systems, experiments and engineering work focused on solving practical problems with data and intelligent technology.',
+};
+
 /**
- * `id` must match the id of the section it points to. Only "home" exists so far;
+ * `id` must match the id of the section it points to. "home" and "work" exist;
  * the other links start working as each section is built.
  */
 export const navItems = [

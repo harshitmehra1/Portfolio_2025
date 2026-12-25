@@ -1,0 +1,488 @@
+---
+/**
+ * Evaluation figures, in order of weight: the headline result with its sample
+ * size, supporting metrics, then the per-query plot and sample-set table.
+ * Every value is written out, so the plot is never the only source. The two
+ * series differ in shape (filled dot, open ring) as well as colour.
+ */
+interface Props {
+  data: {
+    system: string;
+    baseline: string;
+    primary: { metric: string; system: number; baseline: number };
+    catalog: string;
+    supporting: { metric: string; value: string; note: string }[];
+    scope: string;
+    queriesCaption: string;
+    queries: { query: string; system: number; baseline: number }[];
+    sample: {
+      title: string;
+      caption: string;
+      columns: string[];
+      system: { name: string; values: number[] };
+      baseline: { name: string; values: number[] };
+    };
+  };
+}
+
+const { data } = Astro.props;
+const score = (value: number) => value.toFixed(2);
+
+// Counted from the per-query rows, so the summary cannot drift from the data.
+const total = data.queries.length;
+const higher = data.queries.filter((row) => row.system > row.baseline).length;
+const tied = data.queries.filter((row) => row.system === row.baseline).length;
+const lower = total - higher - tied;
+---
+
+<div class="benchmark">
+  <div class="primary">
+    <p class="primary__heading">
+      <span class="primary__metric">{data.primary.metric}</span>
+      <span class="primary__sample">{total} evaluation queries</span>
+    </p>
+    <dl class="primary__scores">
+      <div>
+        <dt>{data.system}</dt>
+        <dd>{score(data.primary.system)}</dd>
+      </div>
+      <div class="primary__baseline">
+        <dt>{data.baseline}</dt>
+        <dd>{score(data.primary.baseline)}</dd>
+      </div>
+    </dl>
+    <p class="primary__tally">
+      Per query, the {data.system.toLowerCase()} scored higher on {higher}, tied on {tied} and
+      lower on {lower}.
+    </p>
+    <dl class="primary__scope">
+      <div>
+        <dt>Evaluation sample</dt>
+        <dd>{total} queries</dd>
+      </div>
+      <div>
+        <dt>Catalog searched</dt>
+        <dd>{data.catalog}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <dl class="supporting">
+    {
+      data.supporting.map((item) => (
+        <div>
+          <dt>{item.metric}</dt>
+          <dd class="supporting__value">{item.value}</dd>
+          <dd class="supporting__note">{item.note}</dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <p class="scope">{data.scope}</p>
+
+  <h3 class="detail-title">Detailed evaluation</h3>
+
+  <figure>
+    <ul class="legend">
+      <li><span class="mark mark--system" aria-hidden="true"></span>{data.system}</li>
+      <li><span class="mark mark--baseline" aria-hidden="true"></span>{data.baseline}</li>
+    </ul>
+
+    <ol class="plot">
+      {
+        data.queries.map((row) => (
+          <li class="plot__row">
+            <p class="plot__query">
+              {row.query}
+              {row.baseline > row.system && <span class="plot__flag">{data.baseline} higher</span>}
+            </p>
+            <div
+              class="plot__track"
+              aria-hidden="true"
+              title={`${data.system} ${score(row.system)}, ${data.baseline} ${score(row.baseline)}`}
+            >
+              <span
+                class="plot__span"
+                style={`left: ${Math.min(row.system, row.baseline) * 100}%; width: ${Math.abs(row.system - row.baseline) * 100}%`}
+              />
+              <span class="mark mark--baseline plot__point" style={`left: ${row.baseline * 100}%`} />
+              <span class="mark mark--system plot__point" style={`left: ${row.system * 100}%`} />
+            </div>
+            <p class="plot__values">
+              <span class="visually-hidden">{data.system}: </span>
+              <span>{score(row.system)}</span>
+              <span class="visually-hidden">, {data.baseline}: </span>
+              <span class="plot__baseline">{score(row.baseline)}</span>
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="plot__row plot__axis" aria-hidden="true">
+      <span></span>
+      <div><span>0</span><span>0.5</span><span>1.0</span></div>
+      <span></span>
+    </div>
+
+    <figcaption>{data.queriesCaption}</figcaption>
+  </figure>
+
+  <figure>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{data.sample.title}</th>
+            {data.sample.columns.map((column) => <th scope="col">{column}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {
+            [data.sample.system, data.sample.baseline].map((series) => (
+              <tr>
+                <th scope="row">{series.name}</th>
+                {series.values.map((value) => (
+                  <td>{score(value)}</td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <figcaption>
+      {data.sample.caption} With 15 relevant products per query, recall at 10 cannot exceed 0.67.
+    </figcaption>
+  </figure>
+</div>
+
+<style>
+  .benchmark > * + * {
+    margin-top: 3rem;
+  }
+
+  .primary {
+    padding: clamp(1.25rem, 4vw, 2rem);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--accent);
+    border-radius: 0.75rem;
+    background: var(--surface);
+  }
+
+  .primary__heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+
+  .primary__metric {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 500;
+  }
+
+  .primary__sample {
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  .primary__scores {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem clamp(2rem, 8vw, 4rem);
+    margin-top: 1.25rem;
+  }
+
+  .primary__scores div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .primary__scores dt {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .primary__scores dd {
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 12vw, 5.5rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .primary__scores .primary__baseline dd {
+    color: var(--muted);
+    font-size: clamp(2.25rem, 7vw, 3.25rem);
+  }
+
+  .primary__tally {
+    margin-top: 1.25rem;
+    font-size: 0.92rem;
+  }
+
+  .primary__scope {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 3rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .primary__scope dt,
+  .supporting dt {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .primary__scope dd {
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  .benchmark > .supporting {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1rem 2.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .supporting__value {
+    margin-block: 0.25rem;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 500;
+  }
+
+  .supporting__note {
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+
+  .benchmark > .scope {
+    margin-top: 1.5rem;
+    padding-left: 1rem;
+    border-left: 2px solid var(--border);
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  .benchmark > .detail-title {
+    margin-top: 3.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .benchmark > .detail-title + figure {
+    margin-top: 1.5rem;
+  }
+
+  .plot__flag {
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0 0.45rem;
+    border: 1px solid var(--text);
+    border-radius: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-bottom: 0.75rem;
+    list-style: none;
+    font-size: 0.85rem;
+  }
+
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .mark {
+    flex: none;
+    border-radius: 50%;
+  }
+
+  .mark--system {
+    width: 0.55rem;
+    height: 0.55rem;
+    background: var(--accent);
+  }
+
+  .mark--baseline {
+    width: 0.9rem;
+    height: 0.9rem;
+    border: 1.5px solid var(--text);
+  }
+
+  .plot {
+    list-style: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .plot__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 5.5rem;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .plot__row:not(.plot__axis) {
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .plot__query {
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+
+  .plot__track {
+    position: relative;
+    height: 1rem;
+    margin-inline: 0.5rem;
+  }
+
+  .plot__track::before,
+  .plot__span {
+    content: '';
+    position: absolute;
+    top: 50%;
+    height: 1px;
+  }
+
+  .plot__track::before {
+    inset-inline: 0;
+    background: var(--border);
+  }
+
+  .plot__span {
+    background: color-mix(in srgb, var(--text) 45%, transparent);
+  }
+
+  .plot__point {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .plot__values {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .plot__baseline {
+    color: var(--muted);
+  }
+
+  .plot__axis div {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+  }
+
+  @media (max-width: 40rem) {
+    .plot__row {
+      grid-template-columns: minmax(0, 1fr) 5.5rem;
+    }
+
+    .plot__query {
+      grid-column: 1 / -1;
+    }
+
+    .plot__axis > span:first-child {
+      display: none;
+    }
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    padding: 0.6rem 0.35rem;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+  }
+
+  th:first-child {
+    text-align: left;
+  }
+
+  thead th {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  tbody th {
+    font-weight: 500;
+  }
+
+  td {
+    font-family: var(--font-mono);
+  }
+
+  /* Keeps all four columns in view on the narrowest phones. */
+  @media (max-width: 22rem) {
+    table {
+      font-size: 0.75rem;
+    }
+
+    th,
+    td {
+      padding-inline: 0.15rem;
+    }
+  }
+
+  figcaption {
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

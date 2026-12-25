@@ -1,0 +1,330 @@
+---
+/**
+ * Case-study page for any published project. The prose comes from the project's
+ * Markdown; the figure named for a heading is placed at the end of its section.
+ */
+import { getCollection, render } from 'astro:content';
+import Benchmark from '../../components/case-study/Benchmark.astro';
+import FilterExample from '../../components/case-study/FilterExample.astro';
+import Latency from '../../components/case-study/Latency.astro';
+import Stack from '../../components/case-study/Stack.astro';
+import FlowDiagram from '../../components/diagrams/FlowDiagram.astro';
+import Header from '../../components/Header.astro';
+import { type Project } from '../../data/projects';
+import { base, site } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', ({ data }) => data.status === 'published');
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { title, category, summary } = project.data;
+const study = project.data.caseStudy!;
+const { headings } = await render(project);
+const sections = headings.filter((heading) => heading.depth === 2);
+
+// One chunk of HTML per second-level heading, so figures can sit between them.
+const chunks = (project.rendered?.html ?? '')
+  .split(/(?=<h2[\s>])/)
+  .filter((html) => html.trim())
+  .map((html) => ({ html, id: html.match(/^<h2[^>]*\sid="([^"]+)"/)?.[1] ?? '' }));
+
+// Fail the build, rather than silently dropping a figure, if a heading was renamed.
+const missing = Object.keys(study.figures).filter((id) => !chunks.some((c) => c.id === id));
+if (missing.length) {
+  throw new Error(`${project.id}: no heading for figure(s) ${missing.join(', ')}`);
+}
+---
+
+<BaseLayout title={`${title} - ${site.name}`} description={study.description}>
+  <Header current="work" />
+  <main id="main" tabindex="-1">
+    <article class="study container">
+      <header class="study__header">
+        <a class="study__back" href={`${base}#work`}>
+          <span aria-hidden="true">←</span> Selected Work
+        </a>
+        <p class="study__category">Case study · {category}</p>
+        <h1 class="study__title">{title}</h1>
+        <p class="study__summary">{summary}</p>
+        <dl class="study__facts">
+          {
+            study.facts.map((fact) => (
+              <div>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </header>
+
+      <div class="study__layout">
+        <nav class="study__contents" aria-label="On this page">
+          <ol>
+            {
+              sections.map((section) => (
+                <li>
+                  <a href={`#${section.slug}`}>{section.text}</a>
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
+
+        <div class="study__body">
+          {
+            chunks.map((chunk) => {
+              const figure = study.figures[chunk.id];
+              return (
+                <section class="study__section" aria-labelledby={chunk.id}>
+                  <Fragment set:html={chunk.html} />
+                  {figure === 'architecture' && study.architecture && (
+                    <FlowDiagram flow={study.architecture} />
+                  )}
+                  {figure === 'retrieval' && study.retrieval && (
+                    <FlowDiagram flow={study.retrieval} />
+                  )}
+                  {figure === 'filter' && study.filter && <FilterExample data={study.filter} />}
+                  {figure === 'benchmark' && study.benchmark && (
+                    <Benchmark data={study.benchmark} />
+                  )}
+                  {figure === 'latency' && study.latency && <Latency data={study.latency} />}
+                  {figure === 'stack' && study.stack && <Stack data={study.stack} />}
+                  {figure === 'repository' && (
+                    <p>
+                      <a
+                        class="study__repository"
+                        href={study.repository}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        View the repository on GitHub <span aria-hidden="true">↗</span>
+                        <span class="visually-hidden"> (opens in a new tab)</span>
+                      </a>
+                    </p>
+                  )}
+                </section>
+              );
+            })
+          }
+
+          <a class="study__back" href={`${base}#work`}>
+            <span aria-hidden="true">←</span> Back to Selected Work
+          </a>
+        </div>
+      </div>
+    </article>
+  </main>
+</BaseLayout>
+
+<style>
+  .study {
+    max-width: 76rem;
+    padding-block: calc(var(--header-height) + clamp(2rem, 6vw, 4rem)) 6rem;
+  }
+
+  .study__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: color var(--duration) var(--ease);
+  }
+
+  .study__back:hover {
+    color: var(--text);
+  }
+
+  .study__category {
+    margin-top: 2rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .study__title {
+    max-width: 18ch;
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 6vw, 4.25rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+
+  .study__summary {
+    max-width: 46rem;
+    margin-top: 1.5rem;
+    color: var(--muted);
+    font-size: clamp(1.02rem, 1.6vw, 1.2rem);
+  }
+
+  .study__facts {
+    display: grid;
+    gap: 1.5rem 2.5rem;
+    margin-top: 2.5rem;
+    padding-block: 1.75rem;
+    border-block: 1px solid var(--border);
+  }
+
+  @media (min-width: 48rem) {
+    .study__facts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .study__facts dt {
+    margin-bottom: 0.35rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .study__facts dd {
+    font-size: 0.93rem;
+  }
+
+  .study__layout {
+    margin-top: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .study__contents {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .study__layout {
+      display: grid;
+      grid-template-columns: 15rem minmax(0, 46rem);
+      justify-content: space-between;
+      gap: 4rem;
+    }
+
+    .study__contents {
+      display: block;
+    }
+
+    .study__contents ol {
+      position: sticky;
+      top: calc(var(--header-height) + 1.5rem);
+      list-style: none;
+      counter-reset: contents;
+    }
+  }
+
+  .study__contents a {
+    display: flex;
+    gap: 0.75rem;
+    padding-block: 0.4rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.4;
+    text-decoration: none;
+    counter-increment: contents;
+    transition: color var(--duration) var(--ease);
+  }
+
+  .study__contents a::before {
+    content: counter(contents, decimal-leading-zero);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .study__contents a:hover {
+    color: var(--text);
+  }
+
+  .study__body {
+    min-width: 0;
+    counter-reset: section;
+  }
+
+  .study__section {
+    padding-bottom: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .study__section > :global(* + *) {
+    margin-top: 1.25rem;
+  }
+
+  .study__section > :global(figure),
+  .study__section > :global(.benchmark),
+  .study__section > :global(.stack) {
+    margin-top: 2.25rem;
+  }
+
+  .study__section :global(h2) {
+    display: flex;
+    gap: 1rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 2.6vw, 1.85rem);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    counter-increment: section;
+  }
+
+  .study__section :global(h2::before) {
+    content: counter(section, decimal-leading-zero);
+    padding-top: 0.45em;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: normal;
+  }
+
+  .study__section :global(ul:not([class])) {
+    padding-left: 1.1rem;
+  }
+
+  .study__section :global(ul:not([class]) li + li) {
+    margin-top: 0.6rem;
+  }
+
+  .study__section :global(ul:not([class]) li::marker) {
+    color: var(--accent);
+  }
+
+  .study__repository {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding-inline: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 0.925rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color var(--duration) var(--ease);
+  }
+
+  .study__repository:hover {
+    border-color: var(--accent);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

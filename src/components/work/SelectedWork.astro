@@ -1,0 +1,71 @@
+---
+import FeaturedProject from './FeaturedProject.astro';
+import ProjectRow from './ProjectRow.astro';
+import { getProjects } from '../../data/projects';
+import { work } from '../../data/site';
+
+const projects = await getProjects();
+const featured = projects.find((p) => p.data.featured && p.data.status === 'published');
+const others = projects.filter((p) => p !== featured);
+
+const number = (index: number) => String(index + 1).padStart(2, '0');
+---
+
+<section class="work" id="work" aria-labelledby="work-title">
+  <div class="container">
+    <header class="work__header">
+      <h2 class="work__title" id="work-title">{work.title}</h2>
+      <p class="work__intro">{work.intro}</p>
+    </header>
+
+    {featured && <FeaturedProject project={featured} number={number(0)} />}
+
+    {
+      others.length > 0 && (
+        <ol class="work__list">
+          {others.map((project, index) => (
+            <ProjectRow project={project} number={number(index + (featured ? 1 : 0))} />
+          ))}
+        </ol>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .work {
+    padding-block: clamp(5rem, 10vw, 8rem) clamp(4rem, 8vw, 7rem);
+  }
+
+  .work__header {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  @media (min-width: 64rem) {
+    .work__header {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+      gap: clamp(2.5rem, 5vw, 5rem);
+    }
+  }
+
+  .work__title {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 5vw, 4rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+
+  .work__intro {
+    max-width: 34rem;
+    color: var(--muted);
+    font-size: 1.05rem;
+  }
+
+  .work__list {
+    list-style: none;
+  }
+</style>

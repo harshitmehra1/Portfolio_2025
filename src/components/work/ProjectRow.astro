@@ -1,0 +1,114 @@
+---
+import TagList from './TagList.astro';
+import { projectUrl, type Project } from '../../data/projects';
+
+interface Props {
+  project: Project;
+  number: string;
+}
+
+const { project, number } = Astro.props;
+const { title, category, status, summary, tags } = project.data;
+const published = status === 'published';
+---
+
+<li class:list={['row', { 'row--linked': published }]}>
+  <span class="row__number" aria-hidden="true">{number}</span>
+
+  <div class="row__body">
+    <h3 class="row__title">
+      {published ? <a class="row__link" href={projectUrl(project)}>{title}</a> : title}
+    </h3>
+    {summary && <p class="row__summary">{summary}</p>}
+    {tags.length > 0 && <TagList tags={tags} />}
+    {!published && <p class="row__pending">Case study in preparation</p>}
+  </div>
+
+  <span class="row__category">{category}</span>
+  <span class="row__arrow" aria-hidden="true">{published ? '→' : ''}</span>
+</li>
+
+<style>
+  .row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto 1.5rem;
+    align-items: start;
+    gap: 0 1rem;
+    padding-block: 1.75rem;
+    border-bottom: 1px solid var(--border);
+    transition: border-color var(--duration) var(--ease);
+  }
+
+  .row--linked:hover {
+    border-color: var(--accent);
+  }
+
+  .row__number,
+  .row__category {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    line-height: 2.2rem;
+    text-transform: uppercase;
+  }
+
+  .row__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+
+  /* The whole row is clickable through the title link. */
+  .row__link {
+    text-decoration: none;
+  }
+
+  .row__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .row__summary {
+    max-width: 44rem;
+    margin-block: 0.25rem 0.75rem;
+    color: var(--muted);
+  }
+
+  .row__pending {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .row__arrow {
+    line-height: 2.2rem;
+    text-align: right;
+    transition: transform var(--duration) var(--ease);
+  }
+
+  .row--linked:hover .row__arrow {
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 40rem) {
+    .row {
+      grid-template-columns: 2.25rem minmax(0, 1fr) 1.25rem;
+    }
+
+    .row__category {
+      grid-column: 2;
+      grid-row: 2;
+      margin-top: 0.25rem;
+      line-height: 1.6;
+    }
+
+    .row__arrow {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+</style>

@@ -1,0 +1,218 @@
+---
+/**
+ * Box-and-arrow diagram built from data: an optional input, side-by-side lanes
+ * and an optional merged tail. Plain HTML, so it follows the theme and reflows.
+ */
+interface Step {
+  label: string;
+  detail?: string;
+}
+
+interface Props {
+  flow: {
+    caption: string;
+    input?: Step;
+    lanes: { title: string; steps: Step[] }[];
+    merge: Step[];
+  };
+  /** Labels only, without step details or caption. */
+  compact?: boolean;
+}
+
+const { flow, compact = false } = Astro.props;
+const forked = flow.lanes.length === 2;
+---
+
+<figure class:list={['flow', { 'flow--compact': compact }]}>
+  {
+    flow.input && (
+      <div class="flow__step flow__step--end">
+        <span class="flow__label">{flow.input.label}</span>
+      </div>
+    )
+  }
+  {flow.input && forked && <div class="flow__fork" aria-hidden="true" />}
+
+  <div class="flow__lanes" style={`--lanes: ${flow.lanes.length}`}>
+    {
+      flow.lanes.map((lane) => (
+        <div class="flow__lane">
+          <p class="flow__title">{lane.title}</p>
+          <ol class="flow__steps">
+            {lane.steps.map((step) => (
+              <li class="flow__step">
+                <span class="flow__label">{step.label}</span>
+                {step.detail && !compact && <span class="flow__detail">{step.detail}</span>}
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))
+    }
+  </div>
+
+  {flow.merge.length > 0 && forked && <div class="flow__fork flow__fork--join" aria-hidden="true" />}
+  {
+    flow.merge.length > 0 && (
+      <ol class="flow__steps">
+        {flow.merge.map((step, index) => (
+          <li class:list={['flow__step', { 'flow__step--end': index === flow.merge.length - 1 }]}>
+            <span class="flow__label">{step.label}</span>
+            {step.detail && !compact && <span class="flow__detail">{step.detail}</span>}
+          </li>
+        ))}
+      </ol>
+    )
+  }
+
+  {!compact && <figcaption>{flow.caption}</figcaption>}
+</figure>
+
+<style>
+  .flow {
+    --line: color-mix(in srgb, var(--text) 28%, transparent);
+    --gap: 0.75rem;
+    text-align: center;
+  }
+
+  .flow__lanes {
+    display: grid;
+    grid-template-columns: repeat(var(--lanes), minmax(0, 1fr));
+    gap: var(--gap);
+  }
+
+  .flow__lane {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* With a merge below, a shorter lane's line runs on down to the join. */
+  .flow__lanes:has(+ .flow__fork--join) .flow__lane::after {
+    content: '';
+    flex: 1;
+    align-self: center;
+    border-left: 1px solid var(--line);
+  }
+
+  .flow__title {
+    margin-bottom: 0.6rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .flow__steps {
+    list-style: none;
+  }
+
+  .flow__step {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.6rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    line-height: 1.4;
+  }
+
+  /* Connector with a small arrowhead between consecutive steps. */
+  .flow__step + .flow__step {
+    position: relative;
+    margin-top: 1.5rem;
+  }
+
+  .flow__step + .flow__step::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 1px);
+    height: 1.5rem;
+    border-left: 1px solid var(--line);
+  }
+
+  .flow__step + .flow__step::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 1px);
+    width: 0.4rem;
+    height: 0.4rem;
+    border: solid var(--line);
+    border-width: 0 1px 1px 0;
+    transform: translate(calc(-50% + 0.5px), 0) rotate(45deg);
+  }
+
+  /* The closing boxes of the diagram are marked with the accent. */
+  .flow__step--end {
+    border-color: var(--accent);
+  }
+
+  .flow__label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .flow__detail {
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  /* One line splitting into two lanes (and, flipped, joining again). */
+  .flow__fork {
+    position: relative;
+    height: 1.75rem;
+  }
+
+  .flow__fork::before {
+    content: '';
+    position: absolute;
+    left: calc((100% - var(--gap)) / 4);
+    right: calc((100% - var(--gap)) / 4);
+    top: 50%;
+    bottom: 0;
+    border: solid var(--line);
+    border-width: 1px 1px 0;
+  }
+
+  .flow__fork::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    height: 50%;
+    border-left: 1px solid var(--line);
+  }
+
+  .flow__fork--join {
+    transform: scaleY(-1);
+  }
+
+  /* Lane titles sit between the fork and the first box. */
+  .flow__fork + .flow__lanes {
+    margin-top: 0.4rem;
+  }
+
+  .flow__lanes + .flow__fork ~ .flow__steps {
+    margin-top: 0.25rem;
+  }
+
+  figcaption {
+    margin-top: 1.25rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: left;
+  }
+
+  .flow--compact .flow__step {
+    min-height: 2.6rem;
+  }
+
+  .flow--compact .flow__label {
+    font-size: 0.8rem;
+  }
+</style>

@@ -1,0 +1,188 @@
+---
+import FlowDiagram from '../diagrams/FlowDiagram.astro';
+import TagList from './TagList.astro';
+import { projectUrl, type Project } from '../../data/projects';
+
+interface Props {
+  project: Project;
+  number: string;
+}
+
+const { project, number } = Astro.props;
+const { title, category, summary, tags, highlight, caseStudy } = project.data;
+const href = projectUrl(project);
+---
+
+<article class="featured">
+  <div class="featured__text">
+    <p class="featured__meta">
+      <span>{number}</span>
+      <span>{category}</span>
+      <span>Featured</span>
+    </p>
+    <h3 class="featured__title"><a href={href}>{title}</a></h3>
+    <p class="featured__summary">{summary}</p>
+
+    {
+      highlight && (
+        <div class="featured__result">
+          <p class="featured__figure">
+            <span class="featured__value">{highlight.value}</span>
+            <span class="featured__comparison">vs {highlight.comparison}</span>
+            <span class="featured__sample">{highlight.sample}</span>
+          </p>
+          <p class="featured__label">{highlight.label}</p>
+          <p class="featured__note">{highlight.note}</p>
+        </div>
+      )
+    }
+
+    <TagList tags={tags} />
+
+    <a class="featured__link" href={href}>
+      Read the case study<span class="visually-hidden">: {title}</span>
+      <span class="featured__arrow" aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  {
+    caseStudy?.architecture && (
+      <div class="featured__visual">
+        <FlowDiagram flow={caseStudy.architecture} compact />
+      </div>
+    )
+  }
+</article>
+
+<style>
+  .featured {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 5rem);
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+    border-top: 1px solid color-mix(in srgb, var(--text) 28%, transparent);
+    border-bottom: 1px solid var(--border);
+  }
+
+  @media (min-width: 64rem) {
+    .featured {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: center;
+    }
+  }
+
+  .featured__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .featured__title {
+    margin-top: 1.25rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 3.6vw, 3rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .featured__title a {
+    text-decoration: none;
+    transition: color var(--duration) var(--ease);
+  }
+
+  .featured__title a:hover {
+    color: color-mix(in srgb, var(--text) 75%, var(--accent));
+  }
+
+  .featured__summary {
+    max-width: 40rem;
+    margin-top: 1.25rem;
+    color: var(--muted);
+    font-size: 1.02rem;
+  }
+
+  .featured__result {
+    margin-block: 2rem;
+  }
+
+  .featured__figure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-family: var(--font-display);
+    line-height: 1;
+  }
+
+  .featured__value {
+    font-size: 3rem;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .featured__comparison {
+    color: var(--muted);
+    font-size: 1.25rem;
+  }
+
+  .featured__sample {
+    align-self: center;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1.5;
+  }
+
+  .featured__label {
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .featured__note {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  .featured__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    margin-top: 1.75rem;
+    border-bottom: 1px solid var(--accent);
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .featured__arrow {
+    transition: transform var(--duration) var(--ease);
+  }
+
+  .featured__link:hover .featured__arrow {
+    transform: translateX(4px);
+  }
+
+  .featured__visual {
+    width: 100%;
+    max-width: 30rem;
+    justify-self: center;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>
