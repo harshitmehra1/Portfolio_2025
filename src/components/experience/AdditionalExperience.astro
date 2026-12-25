@@ -1,0 +1,88 @@
+---
+/** Compact list for work outside the data field: no rail, tags or large type. */
+import { additionalExperience } from '../../data/experience';
+
+const { title, roles } = additionalExperience;
+---
+
+<div class="additional">
+  <h3 class="additional__heading">{title}</h3>
+  <ul class="additional__list">
+    {
+      roles.map((role) => (
+        <li class="additional__entry">
+          <p class="additional__period">{role.period}</p>
+          <div class="additional__body">
+            <h4 class="additional__title">
+              {role.title} <span>· {role.company}</span>
+            </h4>
+            <p class="additional__summary">{role.summary}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .additional {
+    margin-top: clamp(3rem, 6vw, 4rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .additional__heading,
+  .additional__period {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .additional__list {
+    list-style: none;
+  }
+
+  /* Columns follow the timeline above so the text lines up with it. */
+  .additional__entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    padding-left: 2rem;
+  }
+
+  .additional__title {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .additional__title span {
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .additional__summary {
+    max-width: 44rem;
+    margin-top: 0.35rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  @media (min-width: 48rem) {
+    .additional__entry {
+      grid-template-columns: 11rem minmax(0, 1fr);
+      column-gap: 5rem;
+      padding-left: 0;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .additional__entry {
+      grid-template-columns: 16rem minmax(0, 1fr);
+      column-gap: 7rem;
+    }
+  }
+</style>

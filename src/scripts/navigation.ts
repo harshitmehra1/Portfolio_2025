@@ -45,10 +45,9 @@ export function initNavigation() {
   });
 
   // --- Active section ----------------------------------------------------
-  // Only sections that exist are watched, so new ones are picked up automatically.
-  const sections = links
-    .map((link) => document.getElementById(link.dataset.navLink ?? ''))
-    .filter((section): section is HTMLElement => section !== null);
+  // Every page section is watched. One without a nav link clears the highlight
+  // rather than leaving the previous link marked.
+  const sections = document.querySelectorAll<HTMLElement>('main > section[id]');
 
   const setActive = (id: string) => {
     links.forEach((link) => {

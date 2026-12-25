@@ -1,0 +1,38 @@
+---
+import SectionHeader from '../SectionHeader.astro';
+import AdditionalExperience from './AdditionalExperience.astro';
+import ExperienceEntry from './ExperienceEntry.astro';
+import { experience, roles } from '../../data/experience';
+
+// Say at build time what is still a placeholder, so it is not published unnoticed.
+const unconfirmed = roles.flatMap((role) =>
+  [role.company, role.title, role.from, role.location]
+    .filter((value) => typeof value === 'object')
+    .map((value) => value.toConfirm),
+);
+if (unconfirmed.length) {
+  console.warn(`Experience: still to confirm: ${unconfirmed.join(', ')}`);
+}
+---
+
+<section class="experience" id="experience" aria-labelledby="experience-title">
+  <div class="container">
+    <SectionHeader id="experience-title" title={experience.title} intro={experience.intro} />
+    <ol class="experience__list">
+      {roles.map((role) => <ExperienceEntry role={role} />)}
+    </ol>
+    <AdditionalExperience />
+  </div>
+</section>
+
+<style>
+  .experience {
+    padding-block: clamp(4rem, 8vw, 7rem);
+  }
+
+  .experience__list {
+    list-style: none;
+    padding-top: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid color-mix(in srgb, var(--text) 28%, transparent);
+  }
+</style>

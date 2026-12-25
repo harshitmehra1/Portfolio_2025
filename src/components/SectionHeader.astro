@@ -1,0 +1,45 @@
+---
+/** Large heading with a short introduction, shared by homepage sections. */
+interface Props {
+  id: string;
+  title: string;
+  intro: string;
+}
+
+const { id, title, intro } = Astro.props;
+---
+
+<header class="section-header">
+  <h2 class="section-header__title" id={id}>{title}</h2>
+  <p class="section-header__intro">{intro}</p>
+</header>
+
+<style>
+  .section-header {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  @media (min-width: 64rem) {
+    .section-header {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+      gap: clamp(2.5rem, 5vw, 5rem);
+    }
+  }
+
+  .section-header__title {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 5vw, 4rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+
+  .section-header__intro {
+    max-width: 34rem;
+    color: var(--muted);
+    font-size: 1.05rem;
+  }
+</style>
