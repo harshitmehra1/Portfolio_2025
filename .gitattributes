@@ -1,0 +1,7 @@
+# Same line endings on every laptop for the Astro project.
+# Scoped on purpose so the original vanilla files are left as they are.
+src/** text eol=lf
+public/**/*.svg text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+.nvmrc text eol=lf

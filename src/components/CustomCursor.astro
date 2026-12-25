@@ -1,0 +1,108 @@
+---
+---
+
+<!-- Decorative: a dot that tracks the pointer and a ring that trails it. -->
+<div class="cursor" aria-hidden="true" data-cursor>
+  <div class="cursor__ring" data-cursor-ring></div>
+  <div class="cursor__dot" data-cursor-dot></div>
+</div>
+
+<script>
+  import { initCursor } from '../scripts/cursor';
+  const cursor = document.querySelector<HTMLElement>('[data-cursor]');
+  if (cursor) initCursor(cursor);
+</script>
+
+<!-- Global: the classes and attributes are set on <html> and the cursor by script. -->
+<style is:global>
+  .cursor {
+    display: none;
+  }
+
+  html.has-custom-cursor .cursor {
+    display: block;
+  }
+
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
+
+  /* Typing fields keep the native text cursor. */
+  html.has-custom-cursor
+    :is(textarea, [contenteditable='true'], input:not([type='button'], [type='submit'], [type='checkbox'], [type='radio'])) {
+    cursor: text !important;
+  }
+
+  .cursor__dot,
+  .cursor__ring {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    pointer-events: none;
+  }
+
+  .cursor__dot::before,
+  .cursor__ring::before {
+    content: '';
+    position: absolute;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    transition:
+      width var(--duration) var(--ease),
+      height var(--duration) var(--ease),
+      opacity var(--duration) var(--ease),
+      box-shadow var(--duration) var(--ease),
+      background-color var(--duration) var(--ease);
+  }
+
+  .cursor__dot::before {
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    /* A hairline in the page colour keeps the dot visible on filled buttons. */
+    box-shadow: 0 0 0 1px var(--bg);
+  }
+
+  .cursor__ring::before {
+    width: 23px;
+    height: 23px;
+    /* An inset shadow rather than a border: borders cannot render thinner than 1px. */
+    box-shadow: inset 0 0 0 0.75px color-mix(in srgb, var(--text) 38%, transparent);
+  }
+
+  /* Over links and buttons */
+  .cursor[data-hover] .cursor__ring::before {
+    width: 34px;
+    height: 34px;
+    box-shadow: inset 0 0 0 0.75px var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+  }
+
+  .cursor[data-hover] .cursor__dot::before {
+    width: 4px;
+    height: 4px;
+  }
+
+  /* While pressed */
+  .cursor[data-down] .cursor__ring::before {
+    width: 18px;
+    height: 18px;
+  }
+
+  .cursor[data-down][data-hover] .cursor__ring::before {
+    width: 28px;
+    height: 28px;
+  }
+
+  .cursor[data-text] :is(.cursor__dot, .cursor__ring)::before {
+    opacity: 0;
+  }
+
+  @media print {
+    html.has-custom-cursor .cursor {
+      display: none;
+    }
+  }
+</style>

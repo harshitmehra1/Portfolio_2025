@@ -1,0 +1,73 @@
+---
+---
+
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch colour theme">
+  <!-- Moon shows in light mode, sun in dark mode. -->
+  <svg class="icon icon--moon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path>
+  </svg>
+  <svg class="icon icon--sun" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="4.25"></circle>
+    <path
+      d="M12 2.5v2.25M12 19.25v2.25M2.5 12h2.25M19.25 12h2.25M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"
+    ></path>
+  </svg>
+</button>
+
+<script>
+  import { initThemeToggles } from '../scripts/theme';
+  initThemeToggles();
+</script>
+
+<style>
+  .theme-toggle {
+    display: none;
+    position: relative;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: none;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    transition:
+      border-color var(--duration) var(--ease),
+      color var(--duration) var(--ease);
+  }
+
+  /* Without JavaScript the button cannot work, so it stays hidden. */
+  :global(.js) .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .icon {
+    position: absolute;
+    width: 1.15rem;
+    height: 1.15rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition:
+      opacity var(--duration) var(--ease),
+      transform var(--duration) var(--ease);
+  }
+
+  .icon--sun,
+  :global([data-theme='dark']) .icon--moon {
+    opacity: 0;
+    transform: rotate(-60deg) scale(0.6);
+  }
+
+  :global([data-theme='dark']) .icon--sun {
+    opacity: 1;
+    transform: none;
+  }
+</style>

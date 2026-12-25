@@ -1,0 +1,215 @@
+---
+import ParticleWave from './ParticleWave.astro';
+import { hero, site } from '../data/site';
+
+const actions = [
+  { label: 'Résumé', href: hero.links.resume, primary: true },
+  { label: 'GitHub', href: hero.links.github, primary: false },
+];
+---
+
+<section class="hero" id="home" aria-labelledby="hero-title">
+  <div class="hero__content container">
+    <p class="hero__eyebrow reveal" style="--i: 0">{site.name}</p>
+
+    <h1 class="hero__title" id="hero-title">
+      {
+        hero.headline.map((word, index) => (
+          <>
+            <span class="hero__line reveal" style={`--i: ${index + 1}`}>
+              {word}
+            </span>{' '}
+          </>
+        ))
+      }
+    </h1>
+
+    <p class="hero__subtitle reveal" style="--i: 4">{hero.subtitle}</p>
+
+    <ul class="hero__actions reveal" style="--i: 5">
+      {
+        actions.map((action) => (
+          <li>
+            <a
+              class:list={['button', { 'button--primary': action.primary }]}
+              href={action.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {action.label}
+              <span class="button__arrow" aria-hidden="true">↗</span>
+              <span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <ParticleWave class="hero__visual" />
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--header-height);
+    overflow: hidden;
+  }
+
+  .hero__content {
+    position: relative;
+    z-index: 1;
+    padding-top: clamp(2.5rem, 8svh, 5rem);
+    /* Lets the pointer reach the canvas through the empty part of the column. */
+    pointer-events: none;
+  }
+
+  .hero__content > * {
+    width: fit-content;
+    max-width: 100%;
+    pointer-events: auto;
+  }
+
+  .hero__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .hero__eyebrow::before {
+    content: '';
+    width: 2.5rem;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .hero__title {
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 13.5vw, 6rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    text-transform: uppercase;
+  }
+
+  .hero__line {
+    display: block;
+  }
+
+  .hero__line:last-of-type {
+    color: var(--accent);
+  }
+
+  .hero__subtitle {
+    max-width: 34rem;
+    margin-top: 2rem;
+    color: var(--muted);
+    font-size: clamp(1rem, 1.4vw, 1.2rem);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2.5rem;
+    list-style: none;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding-inline: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 0.925rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      border-color var(--duration) var(--ease),
+      background-color var(--duration) var(--ease);
+  }
+
+  .button:hover {
+    border-color: var(--accent);
+  }
+
+  .button--primary {
+    border-color: var(--text);
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .button--primary:hover {
+    background: color-mix(in srgb, var(--text) 86%, var(--accent));
+  }
+
+  .button__arrow {
+    transition: transform var(--duration) var(--ease);
+  }
+
+  .button:hover .button__arrow {
+    transform: translate(2px, -2px);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Phones and tablets: the wave sits below the text. */
+  .hero :global(.hero__visual) {
+    height: clamp(15rem, 40svh, 26rem);
+    margin-top: 1rem;
+  }
+
+  /* Desktop: the wave fills the right side, fading out behind the headline. */
+  @media (min-width: 64rem) {
+    .hero {
+      justify-content: center;
+      min-height: clamp(36rem, 100svh, 64rem);
+    }
+
+    .hero__content {
+      padding-block: 2rem;
+    }
+
+    .hero__title {
+      font-size: clamp(4rem, min(7.4vw, 13svh), 7.25rem);
+    }
+
+    .hero :global(.hero__visual) {
+      position: absolute;
+      inset: var(--header-height) 0 0 40%;
+      height: auto;
+      margin: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal 700ms var(--ease) both;
+      animation-delay: calc(var(--i) * 60ms);
+    }
+  }
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+</style>

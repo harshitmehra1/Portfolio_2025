@@ -1,0 +1,234 @@
+---
+import Logo from './Logo.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { base, navItems } from '../data/site';
+---
+
+<header class="header" data-header>
+  <div class="header__inner container">
+    <Logo />
+
+    <nav class="nav" aria-label="Main">
+      <ul class="nav__list" id="nav-menu" data-menu>
+        {
+          navItems.map((item, index) => (
+            <li class="nav__item" style={`--i: ${index}`}>
+              <a
+                class="nav__link"
+                href={`${base}#${item.id}`}
+                data-nav-link={item.id}
+                aria-current={item.id === 'home' ? 'location' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="header__actions">
+      <ThemeToggle />
+      <button
+        class="menu-button"
+        type="button"
+        aria-controls="nav-menu"
+        aria-expanded="false"
+        aria-label="Open menu"
+        data-menu-button
+      >
+        <span class="menu-button__bar" aria-hidden="true"></span>
+        <span class="menu-button__bar" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  import { initNavigation } from '../scripts/navigation';
+  initNavigation();
+</script>
+
+<style>
+  .header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+  }
+
+  /*
+   * The blurred background sits on a pseudo-element: a backdrop-filter on the
+   * header itself would trap the fixed-position mobile menu inside it.
+   */
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    opacity: 0;
+    transition: opacity var(--duration) var(--ease);
+  }
+
+  .header[data-scrolled]::before {
+    opacity: 1;
+  }
+
+  .header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: var(--header-height);
+  }
+
+  .header__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .nav {
+    margin-left: auto;
+  }
+
+  .nav__list {
+    display: flex;
+    list-style: none;
+    gap: clamp(1.25rem, 2.6vw, 2.5rem);
+    margin-right: clamp(0.5rem, 2vw, 1.5rem);
+  }
+
+  .nav__link {
+    position: relative;
+    display: inline-block;
+    padding-block: 0.6rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    transition: color var(--duration) var(--ease);
+  }
+
+  .nav__link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.3rem;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration) var(--ease);
+  }
+
+  .nav__link:hover,
+  .nav__link:focus-visible,
+  .nav__link[aria-current] {
+    color: var(--text);
+  }
+
+  .nav__link:hover::after,
+  .nav__link:focus-visible::after,
+  .nav__link[aria-current]::after {
+    transform: scaleX(1);
+  }
+
+  .menu-button {
+    display: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .menu-button__bar {
+    display: block;
+    width: 1.1rem;
+    height: 1.5px;
+    margin: 0.22rem auto;
+    background: currentColor;
+    transition: transform var(--duration) var(--ease);
+  }
+
+  .menu-button[aria-expanded='true'] .menu-button__bar:first-child {
+    transform: translateY(calc(0.11rem + 0.75px)) rotate(45deg);
+  }
+
+  .menu-button[aria-expanded='true'] .menu-button__bar:last-child {
+    transform: translateY(calc(-0.11rem - 0.75px)) rotate(-45deg);
+  }
+
+  /* Small screens. Keep the breakpoint in step with scripts/navigation.ts. */
+  @media (max-width: 47.99rem) {
+    :global(.js) .menu-button {
+      display: inline-block;
+    }
+
+    :global(.js) .nav__list {
+      position: fixed;
+      inset: var(--header-height) 0 auto;
+      height: calc(100dvh - var(--header-height));
+      overflow-y: auto;
+      flex-direction: column;
+      gap: 0;
+      margin: 0;
+      padding: 1.5rem var(--gutter) 3rem;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-0.5rem);
+      transition:
+        opacity var(--duration) var(--ease),
+        transform var(--duration) var(--ease),
+        visibility 0s linear var(--duration);
+    }
+
+    :global(.js) .nav__list[data-open] {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition-delay: 0s;
+    }
+
+    :global(.js) .nav__item {
+      border-bottom: 1px solid var(--border);
+    }
+
+    :global(.js) .nav__link {
+      display: block;
+      padding-block: 1rem;
+      font-family: var(--font-display);
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+    }
+
+    :global(.js) .nav__link::after {
+      bottom: -1px;
+    }
+
+    /* Without JavaScript the links simply wrap under the logo. */
+    :global(html:not(.js)) .header {
+      position: absolute;
+    }
+
+    :global(html:not(.js)) .header__inner {
+      flex-wrap: wrap;
+      height: auto;
+      padding-block: 0.5rem;
+    }
+
+    :global(html:not(.js)) .nav__list {
+      flex-wrap: wrap;
+      gap: 0 1.25rem;
+    }
+  }
+</style>
