@@ -6,8 +6,8 @@ import { getProjects } from '../../data/projects';
 import { work } from '../../data/site';
 
 const projects = await getProjects();
-const featured = projects.find((p) => p.data.featured && p.data.status === 'published');
-const others = projects.filter((p) => p !== featured);
+const featured = projects.filter((p) => p.data.featured && p.data.status === 'published');
+const others = projects.filter((p) => !featured.includes(p));
 
 const number = (index: number) => String(index + 1).padStart(2, '0');
 ---
@@ -16,13 +16,15 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
   <div class="container">
     <SectionHeader id="work-title" title={work.title} intro={work.intro} />
 
-    {featured && <FeaturedProject project={featured} number={number(0)} />}
+    {featured.map((project, index) => (
+      <FeaturedProject project={project} number={number(index)} />
+    ))}
 
     {
       others.length > 0 && (
         <ol class="work__list">
           {others.map((project, index) => (
-            <ProjectRow project={project} number={number(index + (featured ? 1 : 0))} />
+            <ProjectRow project={project} number={number(index + featured.length)} />
           ))}
         </ol>
       )

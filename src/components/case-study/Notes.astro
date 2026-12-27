@@ -1,0 +1,105 @@
+---
+/** Titled points in two columns, either ruled or as compact cards. */
+interface Props {
+  data: {
+    layout: 'grid' | 'cards';
+    items: { title: string; meta?: string; flag?: string; points: string[] }[];
+  };
+}
+
+const { data } = Astro.props;
+---
+
+<ul class:list={['notes', `notes--${data.layout}`]}>
+  {
+    data.items.map((item) => (
+      <li class="note">
+        <div>
+          <p class="note__title">{item.title}</p>
+          {'\n'}
+          {item.meta && <p class="note__meta">{item.meta}</p>}
+          {'\n'}
+          {item.flag && <p class="note__flag">{item.flag}</p>}
+        </div>
+        <ul class="note__points">
+          {item.points.map((point) => (
+            <Fragment>
+              <li>{point}</li>
+              {'\n'}
+            </Fragment>
+          ))}
+        </ul>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  ul {
+    list-style: none;
+  }
+
+  .note {
+    padding-block: 1rem;
+  }
+
+  .note__title {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .note__meta {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  .note__flag {
+    display: inline-block;
+    margin-top: 0.5rem;
+    padding: 0.1rem 0.6rem;
+    border: 1px dashed var(--accent);
+    border-radius: var(--radius);
+    font-size: 0.75rem;
+  }
+
+  .note__points {
+    margin-top: 0.6rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .note__points li + li {
+    margin-top: 0.3rem;
+  }
+
+  .notes--grid {
+    display: grid;
+    column-gap: 2rem;
+  }
+
+  .notes--grid .note {
+    border-top: 1px solid var(--border);
+  }
+
+  .notes--cards {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .notes--cards .note {
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--surface);
+  }
+
+  @media (min-width: 40rem) {
+    .notes--grid,
+    .notes--cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

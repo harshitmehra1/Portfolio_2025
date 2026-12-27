@@ -1,0 +1,218 @@
+---
+/** A merged-cell worksheet beside the self-contained text a chunk would need. */
+interface Props {
+  data: {
+    title: string;
+    intro: string;
+    caption: string;
+    name: string;
+    columns: string[];
+    section: string;
+    firstRow: number;
+    rows: string[][];
+  };
+}
+
+const { data } = Astro.props;
+const lastRow = data.firstRow + data.rows.length - 1;
+---
+
+<figure class="sheet">
+  <h3 class="sheet__title">{data.title}</h3>
+  <p class="sheet__intro">{data.intro}</p>
+  <p class="sheet__step">In the worksheet: one merged label</p>
+  <div class="sheet__scroll" tabindex="0" role="region" aria-label="Example worksheet">
+    <table>
+      <caption>Example worksheet with a merged section label</caption>
+      <thead>
+        <tr>
+          {data.columns.map((column) => <th scope="col">{column}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {
+          data.rows.map((row, index) => (
+            <tr>
+              {index === 0 && (
+                <th scope="rowgroup" rowspan={data.rows.length} class="sheet__merged">
+                  {data.section}
+                </th>
+              )}
+              {row.map((cell) => (
+                <td>{cell}</td>
+              ))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <p class="sheet__step">In the chunk: label filled down, headers repeated</p>
+  <div class="sheet__chunk">
+    <p class="sheet__source">Sheet {data.name}, rows {data.firstRow} to {lastRow}</p>
+    <ul class="sheet__rows">
+      {
+        data.rows.map((row, index) => (
+          <li>
+            <p class="sheet__row">Row {data.firstRow + index}</p>
+            {'\n'}
+            {[data.section, ...row].map((value, i) => (
+              <Fragment>
+                <p>
+                  <b>{data.columns[i]}:</b> {value}
+                </p>
+                {'\n'}
+              </Fragment>
+            ))}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <figcaption>{data.caption}</figcaption>
+</figure>
+
+<style>
+  .sheet__title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 500;
+  }
+
+  .sheet__intro {
+    margin-block: 0.5rem 1.5rem;
+  }
+
+  .sheet__step {
+    margin-bottom: 0.5rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .sheet__scroll {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+
+  /* Named for screen readers; the line above the table already says it visually. */
+  caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  th,
+  td {
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+    white-space: nowrap;
+  }
+
+  thead th {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .sheet__merged {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    font-weight: 600;
+  }
+
+  /* On phones, wrap the cells so the whole example fits without scrolling. */
+  @media (max-width: 40rem) {
+    table {
+      font-size: 0.72rem;
+    }
+
+    th,
+    td {
+      padding: 0.4rem 0.35rem;
+      white-space: normal;
+    }
+  }
+
+  @media (max-width: 22.5rem) {
+    table {
+      font-size: 0.66rem;
+    }
+
+    th,
+    td {
+      padding: 0.35rem 0.2rem;
+    }
+  }
+
+  .sheet__scroll + .sheet__step {
+    margin-top: 1.5rem;
+  }
+
+  .sheet__chunk {
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--accent);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    font-size: 0.82rem;
+  }
+
+  .sheet__source {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+  }
+
+  ul {
+    list-style: none;
+  }
+
+  .sheet__rows {
+    display: grid;
+    gap: 0.75rem 2rem;
+    margin-top: 0.6rem;
+  }
+
+  @media (min-width: 30rem) {
+    .sheet__rows {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  li {
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .sheet__row {
+    margin-bottom: 0.25rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  b {
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  figcaption {
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+</style>

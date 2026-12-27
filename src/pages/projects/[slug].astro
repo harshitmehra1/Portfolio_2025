@@ -7,7 +7,11 @@ import { getCollection, render } from 'astro:content';
 import Benchmark from '../../components/case-study/Benchmark.astro';
 import FilterExample from '../../components/case-study/FilterExample.astro';
 import Latency from '../../components/case-study/Latency.astro';
+import Notes from '../../components/case-study/Notes.astro';
+import Pipeline from '../../components/case-study/Pipeline.astro';
+import SheetExample from '../../components/case-study/SheetExample.astro';
 import Stack from '../../components/case-study/Stack.astro';
+import Validation from '../../components/case-study/Validation.astro';
 import FlowDiagram from '../../components/diagrams/FlowDiagram.astro';
 import Header from '../../components/Header.astro';
 import { type Project } from '../../data/projects';
@@ -51,8 +55,10 @@ if (missing.length) {
           <span aria-hidden="true">←</span> Selected Work
         </a>
         <p class="study__category">Case study · {category}</p>
-        <h1 class="study__title">{title}</h1>
-        <p class="study__summary">{summary}</p>
+        <h1 class:list={['study__title', { 'study__title--long': title.split(' ').length > 4 }]}>
+          {title}
+        </h1>
+        <p class="study__summary">{study.lead ?? summary}</p>
         <dl class="study__facts">
           {
             study.facts.map((fact) => (
@@ -81,35 +87,48 @@ if (missing.length) {
         <div class="study__body">
           {
             chunks.map((chunk) => {
-              const figure = study.figures[chunk.id];
+              // A section can carry one figure or several, in order.
+              const figures = [study.figures[chunk.id] ?? []].flat();
               return (
                 <section class="study__section" aria-labelledby={chunk.id}>
                   <Fragment set:html={chunk.html} />
-                  {figure === 'architecture' && study.architecture && (
-                    <FlowDiagram flow={study.architecture} />
-                  )}
-                  {figure === 'retrieval' && study.retrieval && (
-                    <FlowDiagram flow={study.retrieval} />
-                  )}
-                  {figure === 'filter' && study.filter && <FilterExample data={study.filter} />}
-                  {figure === 'benchmark' && study.benchmark && (
-                    <Benchmark data={study.benchmark} />
-                  )}
-                  {figure === 'latency' && study.latency && <Latency data={study.latency} />}
-                  {figure === 'stack' && study.stack && <Stack data={study.stack} />}
-                  {figure === 'repository' && (
-                    <p>
-                      <a
-                        class="study__repository"
-                        href={study.repository}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        View the repository on GitHub <span aria-hidden="true">↗</span>
-                        <span class="visually-hidden"> (opens in a new tab)</span>
-                      </a>
-                    </p>
-                  )}
+                  {figures.map((figure) => (
+                    <>
+                      {figure === 'architecture' && study.architecture && (
+                        <FlowDiagram flow={study.architecture} />
+                      )}
+                      {figure === 'retrieval' && study.retrieval && (
+                        <FlowDiagram flow={study.retrieval} />
+                      )}
+                      {figure === 'filter' && study.filter && <FilterExample data={study.filter} />}
+                      {figure === 'benchmark' && study.benchmark && (
+                        <Benchmark data={study.benchmark} />
+                      )}
+                      {figure === 'latency' && study.latency && <Latency data={study.latency} />}
+                      {figure === 'stack' && study.stack && <Stack data={study.stack} />}
+                      {figure === 'pipeline' && study.pipeline && <Pipeline data={study.pipeline} />}
+                      {figure === 'sheet' && study.sheet && <SheetExample data={study.sheet} />}
+                      {figure === 'validation' && study.validation && (
+                        <Validation data={study.validation} />
+                      )}
+                      {(figure === 'formats' || figure === 'contributions') && study[figure] && (
+                        <Notes data={study[figure]} />
+                      )}
+                      {figure === 'repository' && study.repository && (
+                        <p>
+                          <a
+                            class="study__repository"
+                            href={study.repository}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            View the repository on GitHub <span aria-hidden="true">↗</span>
+                            <span class="visually-hidden"> (opens in a new tab)</span>
+                          </a>
+                        </p>
+                      )}
+                    </>
+                  ))}
                 </section>
               );
             })
@@ -162,6 +181,12 @@ if (missing.length) {
     font-weight: 500;
     line-height: 1.05;
     letter-spacing: -0.025em;
+  }
+
+  /* Long titles balance their lines so no word is left on its own. */
+  .study__title--long {
+    max-width: 24ch;
+    text-wrap: balance;
   }
 
   .study__summary {
@@ -263,6 +288,8 @@ if (missing.length) {
 
   .study__section > :global(figure),
   .study__section > :global(.benchmark),
+  .study__section > :global(.validation),
+  .study__section > :global(.notes),
   .study__section > :global(.stack) {
     margin-top: 2.25rem;
   }

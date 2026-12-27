@@ -1,0 +1,154 @@
+---
+/** Check results: one headline number per panel, then the supporting counts. */
+interface Props {
+  data: {
+    panels: {
+      title: string;
+      lead: { value: string; label: string };
+      stats: { value: string; label: string }[];
+    }[];
+    environment: { label: string; value: string }[];
+    scope: string;
+  };
+}
+
+const { data } = Astro.props;
+---
+
+<div class="validation">
+  {
+    data.panels.map((panel) => (
+      <div class="panel">
+        <h3 class="panel__title">{panel.title}</h3>
+        <p class="panel__lead">
+          <span class="panel__value">{panel.lead.value}</span>
+          {'\n'}
+          <span>{panel.lead.label}</span>
+        </p>
+        <dl class="panel__stats">
+          {panel.stats.map((stat) => (
+            <div>
+              <dt>{stat.label}</dt>
+              {'\n'}
+              <dd>{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    ))
+  }
+
+  <dl class="environment">
+    {
+      data.environment.map((entry) => (
+        <div>
+          <dt>{entry.label}</dt>
+          {'\n'}
+          <dd>{entry.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <p class="scope">{data.scope}</p>
+</div>
+
+<style>
+  .validation > * + * {
+    margin-top: 1.25rem;
+  }
+
+  .panel {
+    padding: clamp(1.25rem, 4vw, 2rem);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--accent);
+    border-radius: 0.75rem;
+    background: var(--surface);
+  }
+
+  .panel__title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+
+  .panel__lead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    color: var(--muted);
+  }
+
+  .panel__value {
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 12vw, 5rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .panel__stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.5rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .panel__stats div {
+    display: flex;
+    flex-direction: column-reverse;
+    /* keeps the numbers level when one label wraps */
+    justify-content: flex-end;
+  }
+
+  .panel__stats dt {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .panel__stats dd {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  @media (min-width: 40rem) {
+    .panel__stats {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* Lines up with the text inside the panel above. */
+  .environment {
+    padding-inline: clamp(1.25rem, 4vw, 2rem);
+    display: grid;
+    gap: 1rem 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  }
+
+  .environment dt {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .environment dd {
+    font-size: 0.93rem;
+    font-weight: 500;
+  }
+
+  .scope {
+    padding-left: 1rem;
+    border-left: 2px solid var(--border);
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+</style>

@@ -1,0 +1,305 @@
+---
+/**
+ * Vertical pipeline grouped by where each stage runs. A stage can split into
+ * parallel branches, and a branch can end in a conditional (dashed) fallback.
+ */
+interface Props {
+  data: {
+    caption: string;
+    zones: {
+      name: string;
+      note?: string;
+      stages: {
+        label: string;
+        detail?: string;
+        aside?: { label: string; detail: string };
+        branches?: {
+          format: string;
+          steps: { label: string; detail: string; fallback?: string }[];
+        }[];
+      }[];
+    }[];
+  };
+}
+
+const { data } = Astro.props;
+---
+
+<figure class="pipeline">
+  <ol class="pipeline__zones">
+    {
+      data.zones.map((zone) => (
+        <li class="zone">
+          <p class="zone__name">
+            {zone.name}
+            {'\n'}
+            {zone.note && <span>{zone.note}</span>}
+          </p>
+          <ol class="zone__stages">
+            {zone.stages.map((stage) => (
+              <li class:list={['stage', { 'stage--split': stage.branches }]}>
+                <div class="stage__box">
+                  <div class="stage__label">{stage.label}</div>
+                  {'\n'}
+                  {stage.detail && <div class="stage__detail">{stage.detail}</div>}
+                </div>
+                {stage.aside && (
+                  <p class="stage__aside">
+                    <strong>{stage.aside.label}</strong>
+                    {'\n'}
+                    <span>{stage.aside.detail}</span>
+                  </p>
+                )}
+                {stage.branches && (
+                  <ul class="branches">
+                    {stage.branches.map((branch) => (
+                      <li class="branch">
+                        <p class="branch__format">{branch.format}</p>
+                        {'\n'}
+                        <ol>
+                          {branch.steps.map((step) => (
+                            <li class:list={['node', { 'node--fallback': step.fallback }]}>
+                              {step.fallback && <div class="node__when">{step.fallback}</div>}
+                              {'\n'}
+                              <div class="node__box">
+                                <div class="stage__label">{step.label}</div>
+                                {'\n'}
+                                <div class="stage__detail">{step.detail}</div>
+                              </div>
+                            </li>
+                          ))}
+                        </ol>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ol>
+        </li>
+      ))
+    }
+  </ol>
+  <figcaption>{data.caption}</figcaption>
+</figure>
+
+<style>
+  .pipeline {
+    --line: color-mix(in srgb, var(--text) 28%, transparent);
+    --drop: 1.5rem;
+  }
+
+  ol,
+  ul {
+    list-style: none;
+  }
+
+  /* One panel per place the work runs, joined by an arrow. */
+  .zone {
+    --inset: 1rem;
+    position: relative;
+    display: grid;
+    gap: 0.6rem 1rem;
+    padding: var(--inset);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+  }
+
+  .zone + .zone {
+    margin-top: var(--drop);
+  }
+
+  @media (min-width: 40rem) {
+    .zone {
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+    }
+  }
+
+  .zone__name {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    line-height: 1.6;
+    text-transform: uppercase;
+  }
+
+  .zone__name span {
+    display: block;
+    margin-top: 0.4rem;
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  /* Connector with an arrowhead above every stage except the very first. */
+  .stage {
+    position: relative;
+  }
+
+  .stage + .stage {
+    padding-top: var(--drop);
+  }
+
+  .stage + .stage::before,
+  .stage + .stage::after,
+  .zone + .zone::before,
+  .zone + .zone::after,
+  .branches::before {
+    content: '';
+    position: absolute;
+  }
+
+  .stage + .stage::before,
+  .zone + .zone::before,
+  .branches::before {
+    left: 1.5rem;
+    height: var(--drop);
+    border-left: 1px solid var(--line);
+  }
+
+  .stage + .stage::after,
+  .zone + .zone::after {
+    left: 1.5rem;
+    width: 0.4rem;
+    height: 0.4rem;
+    border: solid var(--line);
+    border-width: 0 1px 1px 0;
+    transform: translateX(calc(-50% + 0.5px)) rotate(45deg);
+  }
+
+  .stage + .stage::before {
+    top: 0;
+  }
+
+  .stage + .stage::after {
+    top: calc(var(--drop) - 0.5rem);
+  }
+
+  /* Between panels the arrow lines up with the one inside them. */
+  .zone + .zone::before {
+    top: calc(-1 * var(--drop) - 1px);
+  }
+
+  .zone + .zone::after {
+    top: calc(-0.5rem - 1px);
+  }
+
+  .zone + .zone::before,
+  .zone + .zone::after {
+    left: calc(var(--inset) + 1.5rem);
+  }
+
+  @media (min-width: 40rem) {
+    .zone + .zone::before,
+    .zone + .zone::after {
+      left: calc(var(--inset) + 7.5rem + 1rem + 1.5rem);
+    }
+  }
+
+  .stage__box,
+  .node__box {
+    display: flex;
+    flex-direction: column;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    line-height: 1.45;
+  }
+
+  .zone:last-child .stage__box {
+    border-color: var(--accent);
+  }
+
+  .stage__label {
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .stage__detail {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  /* A second input that joins the flow from the side. */
+  .stage__aside {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.6rem;
+    margin-top: 0.5rem;
+    margin-left: 1.5rem;
+    padding: 0.35rem 0.8rem;
+    border-left: 2px solid var(--accent);
+    font-size: 0.8rem;
+  }
+
+  .stage__aside span {
+    color: var(--muted);
+  }
+
+  /* The lanes fork under Extraction and rejoin on the closing line. */
+  .branches {
+    position: relative;
+    display: grid;
+    gap: 0.75rem;
+    margin-top: var(--drop);
+    padding-bottom: 0.75rem;
+    border-block: 2px solid var(--line);
+  }
+
+  .branches::before {
+    top: calc(-1 * var(--drop) - 2px);
+  }
+
+  @media (min-width: 40rem) {
+    .branches {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .branch {
+    padding-top: 0.6rem;
+  }
+
+  /* Stacked on phones: a light rule separates one format from the next. */
+  @media (max-width: 39.99rem) {
+    .branch + .branch {
+      border-top: 1px solid var(--border);
+    }
+  }
+
+  .branch__format {
+    margin-bottom: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .node--fallback {
+    margin-top: 0.6rem;
+    padding-left: 0.75rem;
+    border-left: 1px dashed var(--accent);
+  }
+
+  .node__when {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .node--fallback .node__box {
+    border: 1px dashed var(--accent);
+    background: transparent;
+  }
+
+  figcaption {
+    margin-top: 0.9rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+</style>

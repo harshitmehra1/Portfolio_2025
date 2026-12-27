@@ -18,16 +18,73 @@ const flow = z.object({
 
 const scores = z.array(z.number().min(0).max(1));
 
+const figure = z.enum([
+  'architecture',
+  'retrieval',
+  'filter',
+  'benchmark',
+  'latency',
+  'stack',
+  'repository',
+  'pipeline',
+  'formats',
+  'sheet',
+  'validation',
+  'contributions',
+]);
+
+const notes = z.object({
+  layout: z.enum(['grid', 'cards']),
+  items: z.array(
+    z.object({
+      title: z.string(),
+      meta: z.string().optional(),
+      flag: z.string().optional(),
+      points: z.array(z.string()),
+    }),
+  ),
+});
+
+const figureStat = z.object({ value: z.string(), label: z.string() });
+
+/** Vertical pipeline grouped by where each stage runs. */
+const pipeline = z.object({
+  caption: z.string(),
+  zones: z.array(
+    z.object({
+      name: z.string(),
+      note: z.string().optional(),
+      stages: z.array(
+        z.object({
+          label: z.string(),
+          detail: z.string().optional(),
+          aside: z.object({ label: z.string(), detail: z.string() }).optional(),
+          branches: z
+            .array(
+              z.object({
+                format: z.string(),
+                steps: z.array(
+                  z.object({ label: z.string(), detail: z.string(), fallback: z.string().optional() }),
+                ),
+              }),
+            )
+            .optional(),
+        }),
+      ),
+    }),
+  ),
+});
+
 const caseStudy = z.object({
+  /** Header subtitle, when it should be shorter than the project summary. */
+  lead: z.string().optional(),
   /** Meta description for search engines and link previews. */
   description: z.string(),
   facts: z.array(z.object({ label: z.string(), value: z.string() })),
-  repository: z.url(),
+  /** Leave out when the code is private. */
+  repository: z.url().optional(),
   /** Which figure follows which section, keyed by the heading's id. */
-  figures: z.record(
-    z.string(),
-    z.enum(['architecture', 'retrieval', 'filter', 'benchmark', 'latency', 'stack', 'repository']),
-  ),
+  figures: z.record(z.string(), z.union([figure, z.array(figure)])),
   architecture: flow.optional(),
   retrieval: flow.optional(),
   filter: z
@@ -67,6 +124,28 @@ const caseStudy = z.object({
     })
     .optional(),
   stack: z.array(z.object({ group: z.string(), items: z.array(z.string()) })).optional(),
+  pipeline: pipeline.optional(),
+  formats: notes.optional(),
+  sheet: z
+    .object({
+      title: z.string(),
+      intro: z.string(),
+      caption: z.string(),
+      name: z.string(),
+      columns: z.array(z.string()),
+      section: z.string(),
+      firstRow: z.number().int(),
+      rows: z.array(z.array(z.string())),
+    })
+    .optional(),
+  validation: z
+    .object({
+      panels: z.array(z.object({ title: z.string(), lead: figureStat, stats: z.array(figureStat) })),
+      environment: z.array(z.object({ label: z.string(), value: z.string() })),
+      scope: z.string(),
+    })
+    .optional(),
+  contributions: notes.optional(),
 });
 
 const projects = defineCollection({
@@ -84,7 +163,8 @@ const projects = defineCollection({
       highlight: z
         .object({
           value: z.string(),
-          comparison: z.string(),
+          /** Baseline figure, when the value is a comparison. */
+          comparison: z.string().optional(),
           sample: z.string(),
           label: z.string(),
           note: z.string(),

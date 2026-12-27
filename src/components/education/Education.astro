@@ -1,0 +1,240 @@
+---
+/** Ruled rows: dates, degree and grade. The first degree is set larger. */
+import SectionHeader from '../SectionHeader.astro';
+import { degrees, education } from '../../data/education';
+
+/** "2023-08" becomes "Aug 2023", matching the Experience dates. */
+const format = (date: string) =>
+  new Date(`${date}-01`).toLocaleDateString('en-US', {
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+---
+
+<section class="education" id="education" aria-labelledby="education-title">
+  <div class="container">
+    <SectionHeader id="education-title" title={education.title} intro={education.intro} />
+    <ol class="degrees">
+      {
+        degrees.map((degree, index) => (
+          <li class:list={['degree', { 'degree--lead': index === 0 }]}>
+            <p class="degree__meta">
+              <span class="degree__number" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span class="degree__period">
+                <time datetime={degree.from}>{format(degree.from)}</time>
+                <span aria-hidden="true"> – </span>
+                <span class="visually-hidden"> to </span>
+                <time datetime={degree.to}>{format(degree.to)}</time>
+              </span>
+            </p>
+
+            <div class="degree__body">
+              <h3 class="degree__title">{degree.title}</h3>
+              <p class="degree__institution">{degree.institution}</p>
+              <p class="degree__location">{degree.location}</p>
+            </div>
+
+            <p class="degree__score">
+              <span class="degree__label">{degree.score.label}</span>
+              <span class="degree__value">{degree.score.value}</span>
+              <span class="degree__scale">
+                <span aria-hidden="true">/</span>
+                <span class="visually-hidden">out of</span> {degree.score.outOf}
+              </span>
+            </p>
+
+            {degree.areas && (
+              <div class="degree__areas">
+                <h4 class="degree__label">Relevant academic areas</h4>
+                <ul>
+                  {degree.areas.map((area) => (
+                    <li>{area}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .education {
+    padding-block: clamp(4rem, 8vw, 7rem);
+  }
+
+  .degrees {
+    list-style: none;
+    border-top: 1px solid color-mix(in srgb, var(--text) 28%, transparent);
+  }
+
+  .degree {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.5rem;
+    padding-block: clamp(2rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* The same short accent rule that tops each Expertise area. */
+  .degree--lead::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 2.5rem;
+    border-top: 2px solid var(--accent);
+  }
+
+  .degree__meta,
+  .degree__label {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .degree__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .degree__title {
+    max-width: 22ch;
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .degree__institution {
+    margin-top: 0.75rem;
+    font-weight: 600;
+  }
+
+  .degree__location {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .degree__score {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.5rem;
+  }
+
+  .degree__score .degree__label {
+    flex-basis: 100%;
+  }
+
+  .degree__value {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .degree__scale {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+
+  .degree--lead .degree__title {
+    font-size: clamp(1.6rem, 3.6vw, 2.75rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  .degree--lead .degree__value {
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .degree__areas {
+    margin-top: 0.5rem;
+  }
+
+  .degree__areas ul {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 2rem;
+    max-width: 40rem;
+    margin-top: 0.75rem;
+    list-style: none;
+  }
+
+  .degree__areas li {
+    padding-block: 0.55rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.95rem;
+  }
+
+  @media (min-width: 40rem) {
+    .degree__areas ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Dates move into their own column, lined up with the Experience dates. */
+  @media (min-width: 48rem) {
+    .degree {
+      grid-template-columns: 11rem minmax(0, 1fr);
+      column-gap: 5rem;
+    }
+
+    .degree__meta {
+      grid-column: 1;
+      grid-row: 1;
+      flex-direction: column;
+      align-self: start;
+    }
+
+    .degree__body,
+    .degree__score,
+    .degree__areas {
+      grid-column: 2;
+    }
+  }
+
+  /* Wide screens: the grade sits opposite the degree. */
+  @media (min-width: 64rem) {
+    .degree {
+      grid-template-columns: 16rem minmax(0, 1fr) 9rem;
+      column-gap: 7rem;
+    }
+
+    .degree__body {
+      grid-row: 1;
+    }
+
+    .degree__score {
+      grid-column: 3;
+      grid-row: 1;
+      align-self: start;
+      justify-content: flex-end;
+      text-align: right;
+    }
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

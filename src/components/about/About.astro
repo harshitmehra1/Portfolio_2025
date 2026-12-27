@@ -1,0 +1,114 @@
+---
+/** Introduction beside a portrait; stacked on small screens. */
+import { Image } from 'astro:assets';
+import portrait from '../../assets/about/portrait.jpg';
+import SectionHeader from '../SectionHeader.astro';
+import { about } from '../../data/about';
+---
+
+<section class="about" id="about" aria-labelledby="about-title">
+  <div class="container">
+    <SectionHeader id="about-title" title={about.title} intro={about.intro} />
+    <div class="about__layout">
+      <div class="about__text">
+        <p class="about__lead">{about.lead}</p>
+        <div class="about__prose">
+          {about.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+      </div>
+
+      <figure class="about__figure">
+        <Image
+          class="about__portrait"
+          src={portrait}
+          alt={about.portrait.alt}
+          widths={[360, 540, 740]}
+          sizes="(min-width: 64rem) 30rem, (min-width: 30rem) 26rem, 90vw"
+          quality={82}
+        />
+        <figcaption>{about.portrait.caption}</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    padding-block: clamp(4rem, 8vw, 7rem);
+  }
+
+  .about__layout {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2.5rem, 6vw, 4rem);
+    padding-top: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid color-mix(in srgb, var(--text) 28%, transparent);
+  }
+
+  /* The same short accent rule used in Expertise and Education. */
+  .about__layout::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 2.5rem;
+    border-top: 2px solid var(--accent);
+  }
+
+  .about__lead {
+    max-width: 27ch;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .about__prose {
+    max-width: 34rem;
+    margin-top: clamp(1.75rem, 3vw, 2.5rem);
+    color: var(--muted);
+    font-size: 1.05rem;
+    line-height: 1.75;
+  }
+
+  .about__prose p + p {
+    margin-top: 1rem;
+  }
+
+  .about__figure {
+    width: 100%;
+    max-width: 26rem;
+  }
+
+  /* An accent line set just off the lower corner of the photo. */
+  .about__portrait {
+    display: block;
+    width: calc(100% - 0.75rem);
+    height: auto;
+    box-shadow: 0.75rem 0.75rem 0 -1px var(--bg), 0.75rem 0.75rem 0 0 var(--accent);
+  }
+
+  .about__figure figcaption {
+    margin-top: 1.75rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* Same columns as the section header, so the photo lines up with its intro. */
+  @media (min-width: 64rem) {
+    .about__layout {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: clamp(2.5rem, 5vw, 5rem);
+    }
+
+    .about__figure {
+      max-width: 30rem;
+    }
+  }
+</style>

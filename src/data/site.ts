@@ -19,8 +19,7 @@ export const work = {
 };
 
 /**
- * `id` must match the id of the section it points to. "home", "work" and
- * "experience" exist; the other links start working as each section is built.
+ * `id` must match the id of the section it points to.
  */
 export const navItems = [
   { id: 'home', label: 'Home' },
