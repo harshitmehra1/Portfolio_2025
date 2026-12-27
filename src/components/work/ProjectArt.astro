@@ -1,0 +1,172 @@
+---
+/**
+ * Project illustrations. All share one 320×200 grid, line weight and palette,
+ * and take their colors from the theme. Decorative: the card text carries the
+ * meaning.
+ */
+interface Props {
+  art: 'search' | 'documents' | 'vision';
+}
+
+const { art } = Astro.props;
+
+// Abstract point mesh: a geometric pattern, not a drawing of any real face.
+const mesh = [
+  [104, 46], [76, 58], [132, 58], [62, 90], [146, 90], [70, 128], [138, 128], [104, 154],
+  [86, 84], [122, 84], [104, 106], [88, 128], [120, 128],
+];
+const edges = [
+  [0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5, 7], [6, 7],
+  [1, 8], [2, 9], [0, 8], [0, 9], [3, 8], [4, 9], [8, 9], [8, 10], [9, 10],
+  [10, 11], [10, 12], [11, 12], [5, 11], [6, 12], [11, 7], [12, 7], [3, 11], [4, 12],
+];
+---
+
+<svg class="art" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
+  {
+    art === 'search' && (
+      <>
+        <rect class="sheet" x="40" y="20" width="240" height="34" rx="17" />
+        <circle class="line" cx="62" cy="36" r="6" />
+        <path class="line" d="M66.5 40.5 L72 46" />
+        <rect class="bar" x="84" y="34" width="62" height="6" rx="3" />
+        <rect class="bar" x="152" y="34" width="38" height="6" rx="3" />
+        <rect class="bar bar--accent" x="196" y="34" width="52" height="6" rx="3" />
+
+        <path class="line line--faint" d="M160 54 V126" />
+        <circle class="ring" cx="160" cy="130" r="50" />
+        <path class="line line--accent" d="M160 130 L132 112 M160 130 L190 118 M160 130 L178 160 M160 130 L136 154 M160 130 L126 134" />
+        {[[132, 112], [190, 118], [178, 160], [136, 154], [126, 134]].map(([x, y]) => (
+          <circle class="dot dot--accent" cx={x} cy={y} r="5" />
+        ))}
+        {[[54, 96], [80, 140], [66, 178], [102, 92], [96, 172], [230, 90], [250, 136], [224, 170], [276, 108], [270, 174], [214, 146]].map(([x, y]) => (
+          <circle class="dot" cx={x} cy={y} r="4" />
+        ))}
+        <circle class="core" cx="160" cy="130" r="8" />
+      </>
+    )
+  }
+
+  {
+    art === 'documents' && (
+      <>
+        <rect class="sheet" x="62" y="18" width="108" height="140" rx="8" />
+        <rect class="sheet" x="50" y="30" width="108" height="140" rx="8" />
+        <rect class="sheet" x="38" y="42" width="108" height="140" rx="8" />
+        <rect class="bar bar--strong" x="50" y="56" width="48" height="6" rx="3" />
+        <rect class="bar" x="50" y="70" width="84" height="5" rx="2.5" />
+        <rect class="tint" x="44" y="80" width="96" height="17" rx="4" />
+        <rect class="bar bar--accent" x="50" y="86" width="76" height="5" rx="2.5" />
+        <rect class="bar" x="50" y="103" width="66" height="5" rx="2.5" />
+        <path class="line line--faint" d="M50 118 H134 V166 H50 Z M50 134 H134 M50 150 H134 M78 118 V166 M106 118 V166" />
+
+        <path class="line line--accent" d="M140 88.5 H172 V104 H190" />
+        <circle class="dot dot--accent" cx="140" cy="88.5" r="3.5" />
+        <rect class="sheet" x="190" y="58" width="94" height="92" rx="10" />
+        <rect class="bar bar--strong" x="202" y="74" width="54" height="6" rx="3" />
+        <rect class="bar" x="202" y="90" width="70" height="5" rx="2.5" />
+        <rect class="bar" x="202" y="102" width="60" height="5" rx="2.5" />
+        <rect class="chip" x="202" y="120" width="46" height="17" rx="8.5" />
+        <circle class="dot dot--accent" cx="212" cy="128.5" r="3" />
+        <rect class="bar" x="220" y="126" width="20" height="5" rx="2.5" />
+      </>
+    )
+  }
+
+  {
+    art === 'vision' && (
+      <>
+        <path class="line line--accent" d="M40 44 V26 H58 M150 26 H168 V44 M168 156 V174 H150 M58 174 H40 V156" />
+        {edges.map(([a, b]) => (
+          <path class="line line--faint" d={`M${mesh[a].join(' ')} L${mesh[b].join(' ')}`} />
+        ))}
+        {mesh.map(([x, y], i) => (
+          <circle class:list={['dot', { 'dot--accent': i >= 8 }]} cx={x} cy={y} r="3.5" />
+        ))}
+
+        <path class="line" d="M178 100 H196 M191 95 L197 100 L191 105" />
+        {[26, 14, 32, 20, 9, 28, 17].map((width, i) => (
+          <rect class:list={['bar', { 'bar--accent': i % 3 === 0 }]} x="206" y={68 + i * 10} width={width} height="5" rx="2.5" />
+        ))}
+        <path class="line" d="M244 100 H256 M251 95 L257 100 L251 105" />
+        {[62, 88, 114].map((y, i) => (
+          <>
+            <rect class:list={['sheet', { 'sheet--match': i === 1 }]} x="266" y={y} width="24" height="22" rx="5" />
+            <circle class:list={['dot', { 'dot--accent': i === 1 }]} cx="278" cy={y + 11} r="4" />
+          </>
+        ))}
+      </>
+    )
+  }
+</svg>
+
+<style>
+  .art {
+    display: block;
+    width: 100%;
+    height: auto;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .line,
+  .sheet,
+  .ring,
+  .chip,
+  .core {
+    stroke: color-mix(in srgb, var(--text) 42%, transparent);
+    stroke-width: 1.5;
+  }
+
+  .line--faint {
+    stroke: color-mix(in srgb, var(--text) 20%, transparent);
+  }
+
+  .line--accent,
+  .chip,
+  .sheet--match,
+  .core {
+    stroke: var(--accent);
+  }
+
+  .sheet,
+  .core {
+    fill: var(--surface);
+  }
+
+  .core {
+    stroke-width: 3;
+  }
+
+  .ring {
+    stroke: color-mix(in srgb, var(--accent) 55%, transparent);
+    stroke-dasharray: 3 6;
+    fill: color-mix(in srgb, var(--accent) 7%, transparent);
+  }
+
+  .bar {
+    fill: color-mix(in srgb, var(--text) 18%, transparent);
+  }
+
+  .bar--strong {
+    fill: color-mix(in srgb, var(--text) 45%, transparent);
+  }
+
+  .bar--accent,
+  .dot--accent {
+    fill: var(--accent);
+  }
+
+  .dot {
+    fill: color-mix(in srgb, var(--text) 34%, transparent);
+  }
+
+  .dot--accent {
+    fill: var(--accent);
+  }
+
+  .tint {
+    fill: color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+</style>

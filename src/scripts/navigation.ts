@@ -1,4 +1,6 @@
 /** Header behaviour: scrolled state, mobile menu and active-section highlight. */
+import { lockScroll } from './smooth-scroll';
+
 export function initNavigation() {
   const header = document.querySelector<HTMLElement>('[data-header]');
   const menu = document.querySelector<HTMLElement>('[data-menu]');
@@ -22,6 +24,7 @@ export function initNavigation() {
     menu.toggleAttribute('data-open', open);
     header.toggleAttribute('data-menu-open', open);
     document.body.style.overflow = open ? 'hidden' : '';
+    lockScroll(open);
     // Stop focus and screen readers reaching the page behind the menu.
     document.querySelectorAll<HTMLElement>('main, footer').forEach((el) => {
       el.inert = open;

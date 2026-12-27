@@ -148,6 +148,19 @@ const caseStudy = z.object({
   contributions: notes.optional(),
 });
 
+/** Homepage flip card: a short front, with the detail on the back. */
+const card = z.object({
+  /** One line under the title on the front. */
+  tagline: z.string(),
+  description: z.string(),
+  highlights: z.array(z.string()).length(3),
+  stack: z.array(z.string()).min(1),
+  role: z.string().optional(),
+  art: z.enum(['search', 'documents', 'vision']),
+  /** Where the card leads when the project has no case-study page. */
+  link: z.object({ label: z.string(), href: z.string() }).optional(),
+});
+
 const projects = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/projects' }),
   schema: z
@@ -155,7 +168,7 @@ const projects = defineCollection({
       title: z.string(),
       order: z.number(),
       category: z.string(),
-      /** published: full entry and page. planned: title only. hidden: not shown. */
+      /** published: has a case-study page. planned: no page. hidden: not shown. */
       status: z.enum(['published', 'planned', 'hidden']),
       featured: z.boolean().default(false),
       summary: z.string().optional(),
@@ -171,9 +184,14 @@ const projects = defineCollection({
         })
         .optional(),
       caseStudy: caseStudy.optional(),
+      /** Featured projects with a card appear in the homepage gallery. */
+      card: card.optional(),
     })
     .refine((data) => data.status !== 'published' || (data.summary && data.caseStudy), {
       message: 'A published project needs a summary and a caseStudy.',
+    })
+    .refine((data) => !data.card || data.status === 'published' || data.card.link, {
+      message: 'A card for a project without a case-study page needs a link.',
     }),
 });
 

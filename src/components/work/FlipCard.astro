@@ -1,0 +1,318 @@
+---
+/**
+ * One project as a two-sided card. Without JavaScript both sides show, one
+ * above the other; with it they share one grid cell and turn around the Y-axis.
+ * Behavior lives in scripts/flip-card.ts.
+ */
+import ProjectArt from './ProjectArt.astro';
+import TagList from './TagList.astro';
+import { projectUrl, type Project } from '../../data/projects';
+
+interface Props {
+  project: Project;
+  number: string;
+}
+
+const { project, number } = Astro.props;
+const { title, category } = project.data;
+const card = project.data.card!;
+const href = card.link?.href ?? projectUrl(project);
+const linkLabel = card.link?.label ?? 'View case study';
+const backId = `card-${project.id}-back`;
+---
+
+<article class="flip" data-flip>
+  <div class="flip__inner">
+    <div class="flip__face flip__front" data-flip-front>
+      <p class="flip__meta"><span aria-hidden="true">{number}</span><span>{category}</span></p>
+      <div class="flip__art"><ProjectArt art={card.art} /></div>
+      <h3 class="flip__title">{title}</h3>
+      <p class="flip__tagline">{card.tagline}</p>
+      <button
+        class="flip__toggle"
+        type="button"
+        aria-controls={backId}
+        aria-expanded="false"
+        data-flip-open
+      >
+        <span class="hint-hover">Hover to explore</span>
+        <span class="hint-touch">Tap to explore</span>
+        <span class="visually-hidden">: {title}</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+
+    <div class="flip__face flip__back" id={backId} role="group" aria-label={`${title}: details`} data-flip-back>
+      <p class="flip__name" tabindex="-1" data-flip-heading>{title}</p>
+      <p class="flip__description">{card.description}</p>
+      <ul class="flip__highlights" aria-label="Highlights">
+        {card.highlights.map((highlight) => <li>{highlight}</li>)}
+      </ul>
+      <TagList tags={card.stack} />
+      {card.role && <p class="flip__role"><span>My role</span> {card.role}</p>}
+      <div class="flip__actions">
+        <a class="flip__link" href={href}>
+          {linkLabel}<span class="visually-hidden">: {title}</span>
+          <span class="flip__arrow" aria-hidden="true">→</span>
+        </a>
+        <button class="flip__close" type="button" data-flip-close>
+          Back<span class="visually-hidden"> to the front of {title}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</article>
+
+<style>
+  .flip {
+    /* Eases in as well as out, so the turn is not spent in its first moments. */
+    --flip-duration: 875ms;
+    --flip-ease: cubic-bezier(0.45, 0.05, 0.25, 1);
+    height: 100%;
+    perspective: 1600px;
+  }
+
+  .flip__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    height: 100%;
+  }
+
+  .flip__face {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: clamp(1.25rem, 1.8vw, 1.75rem);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    transition: border-color var(--duration) var(--ease);
+  }
+
+  .flip:hover .flip__face,
+  .flip:focus-within .flip__face {
+    border-color: color-mix(in srgb, var(--accent) 65%, var(--border));
+  }
+
+  /* Without JavaScript the two sides simply stack. */
+  .flip__back {
+    margin-top: 0.75rem;
+  }
+
+  :global(html.js) .flip__inner {
+    transform-style: preserve-3d;
+    transition: transform var(--flip-duration) var(--flip-ease);
+  }
+
+  :global(html.js) .flip[data-flipped] .flip__inner {
+    transform: rotateY(180deg);
+  }
+
+  /* One grid cell for both sides: same size, and tall enough for either. */
+  :global(html.js) .flip__face {
+    grid-area: 1 / 1;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+
+  :global(html.js) .flip__front {
+    transform: rotateY(0deg);
+  }
+
+  :global(html.js) .flip__back {
+    margin-top: 0;
+    transform: rotateY(180deg);
+  }
+
+  :global(html:not(.js)) .flip__toggle,
+  :global(html:not(.js)) .flip__close {
+    display: none;
+  }
+
+  .flip__meta {
+    display: flex;
+    gap: 1rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* Takes up any height the longer back side adds. */
+  .flip__art {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    margin-block: 1.25rem;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    background: var(--bg);
+  }
+
+  .flip__title,
+  .flip__name {
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .flip__title {
+    font-size: clamp(1.2rem, 1.7vw, 1.45rem);
+  }
+
+  .flip__name {
+    font-size: 1.15rem;
+  }
+
+  /* Side by side, every title gets two lines so the artwork lines up. */
+  @media (min-width: 40rem) {
+    .flip__title {
+      min-height: 2.5em;
+    }
+  }
+
+  .flip__tagline {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .flip__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    align-self: flex-start;
+    min-height: 2.75rem;
+    margin-top: 0.75rem;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  /* The whole front is the button's target. */
+  .flip__toggle::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 0.75rem;
+  }
+
+  .hint-hover {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hint-hover {
+      display: inline;
+    }
+
+    .hint-touch {
+      display: none;
+    }
+  }
+
+  .flip__description {
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .flip__highlights {
+    display: grid;
+    gap: 0.5rem;
+    margin-block: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+    line-height: 1.45;
+    list-style: none;
+  }
+
+  .flip__highlights li {
+    position: relative;
+    padding-left: 1rem;
+  }
+
+  .flip__highlights li::before {
+    content: '';
+    position: absolute;
+    top: 0.52em;
+    left: 0;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .flip__role {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+
+  .flip__role span {
+    margin-right: 0.35rem;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .flip__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-top: auto;
+    padding-top: 1rem;
+  }
+
+  .flip__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    border-bottom: 1px solid var(--accent);
+    font-size: 0.92rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .flip__arrow {
+    transition: transform var(--duration) var(--ease);
+  }
+
+  .flip__link:hover .flip__arrow {
+    transform: translateX(4px);
+  }
+
+  .flip__close {
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: none;
+    color: var(--muted);
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

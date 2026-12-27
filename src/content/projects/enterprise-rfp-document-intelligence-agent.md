@@ -1,7 +1,19 @@
 ---
 title: Enterprise RFP Document Intelligence Agent
-order: 0
+order: 1
 category: Professional prototype
+card:
+  art: documents
+  tagline: Question answering over RFP and tender files
+  description: >-
+    Helps pre-sales teams work through RFP packages and answer questions from
+    retrieved passages.
+  highlights:
+    - Reads PDF, Excel and Word files
+    - BM25 retrieval that keeps source references
+    - 753 Excel cells checked, 0 extraction mismatches
+  stack: [Python, FastAPI, React, BM25, 'Qwen3:8B', Ollama]
+  role: Technical lead for direction, review, validation and delivery coordination
 status: published
 featured: true
 summary: >-

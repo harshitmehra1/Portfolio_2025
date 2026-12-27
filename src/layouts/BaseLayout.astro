@@ -4,6 +4,7 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
 import headlineFont from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
 import CustomCursor from '../components/CustomCursor.astro';
+import 'lenis/dist/lenis.css';
 import '../styles/global.css';
 import { base, site } from '../data/site';
 
@@ -43,5 +44,9 @@ const { title = site.title, description = site.description } = Astro.props;
     <a class="skip-link" href="#main">Skip to content</a>
     <slot />
     <CustomCursor />
+    <script>
+      import { initSmoothScroll } from '../scripts/smooth-scroll';
+      initSmoothScroll();
+    </script>
   </body>
 </html>

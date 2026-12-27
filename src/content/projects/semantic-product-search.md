@@ -1,7 +1,19 @@
 ---
 title: Semantic Product Search Engine
-order: 1
+order: 0
 category: Team research project
+card:
+  art: search
+  tagline: Natural-language search over 1.3M products
+  description: >-
+    Finds products from everyday queries, combining vector retrieval with
+    filters read from the query.
+  highlights:
+    - Precision@10 of 0.89 vs 0.46 for BM25, on 10 queries
+    - Embedding model fine-tuned on 6.5M query-product pairs
+    - FLAN-T5-small reads price and rating filters from the query
+  stack: [Python, Sentence Transformers, FAISS, FLAN-T5-small, Elasticsearch, PostgreSQL]
+  role: Elasticsearch implementation and evaluation, dataset curation and benchmarking
 status: published
 featured: true
 summary: >-

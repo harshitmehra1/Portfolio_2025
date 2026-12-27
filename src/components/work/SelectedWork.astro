@@ -1,13 +1,12 @@
 ---
 import SectionHeader from '../SectionHeader.astro';
-import FeaturedProject from './FeaturedProject.astro';
-import ProjectRow from './ProjectRow.astro';
+import FlipCard from './FlipCard.astro';
 import { getProjects } from '../../data/projects';
-import { work } from '../../data/site';
+import { hero, work } from '../../data/site';
 
 const projects = await getProjects();
-const featured = projects.filter((p) => p.data.featured && p.data.status === 'published');
-const others = projects.filter((p) => !featured.includes(p));
+const gallery = projects.filter((p) => p.data.featured && p.data.card);
+const planned = projects.filter((p) => p.data.status === 'planned' && !gallery.includes(p));
 
 const number = (index: number) => String(index + 1).padStart(2, '0');
 ---
@@ -16,28 +15,102 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
   <div class="container">
     <SectionHeader id="work-title" title={work.title} intro={work.intro} />
 
-    {featured.map((project, index) => (
-      <FeaturedProject project={project} number={number(index)} />
-    ))}
+    <ul class="gallery">
+      {
+        gallery.map((project, index) => (
+          <li>
+            <FlipCard project={project} number={number(index)} />
+          </li>
+        ))
+      }
+    </ul>
 
-    {
-      others.length > 0 && (
-        <ol class="work__list">
-          {others.map((project, index) => (
-            <ProjectRow project={project} number={number(index + featured.length)} />
-          ))}
-        </ol>
-      )
-    }
+    <div class="work__more">
+      {
+        planned.length > 0 && (
+          <p>In preparation: {planned.map((project) => project.data.title).join(' · ')}</p>
+        )
+      }
+      <a href={`${hero.links.github}?tab=repositories`} target="_blank" rel="noopener noreferrer">
+        More on GitHub<span class="visually-hidden"> (opens in a new tab)</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
   </div>
 </section>
+
+<script>
+  import { initFlipCards } from '../../scripts/flip-card';
+  initFlipCards();
+</script>
 
 <style>
   .work {
     padding-block: clamp(5rem, 10vw, 8rem) clamp(4rem, 8vw, 7rem);
   }
 
-  .work__list {
+  .gallery {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1rem, 2vw, 1.5rem);
     list-style: none;
+  }
+
+  /* Two columns, with the third card centered on the second row. */
+  @media (min-width: 40rem) {
+    .gallery {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .gallery li {
+      grid-column: span 2;
+    }
+
+    .gallery li:last-child:nth-child(odd) {
+      grid-column: 2 / span 2;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .gallery {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .gallery li,
+    .gallery li:last-child:nth-child(odd) {
+      grid-column: auto;
+    }
+  }
+
+  .work__more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    margin-top: 2rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .work__more a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    margin-left: auto;
+    border-bottom: 1px solid var(--accent);
+    color: var(--text);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 </style>
